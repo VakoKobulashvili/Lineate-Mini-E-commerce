@@ -5,7 +5,8 @@
   "scripts": {
     "build": "tsc",
     "generate": "drizzle-kit generate --config src/drizzle.config.ts",
-    "migrate": "drizzle-kit migrate --config src/drizzle.config.ts"
+    "migrate": "drizzle-kit migrate --config src/drizzle.config.ts",
+    "seed": "tsx src/seed.ts"
   },
   "exports": {
     ".": {
