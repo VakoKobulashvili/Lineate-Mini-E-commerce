@@ -5,4 +5,6 @@ export function registerRouteGuards(app: OpenAPIHono) {
   app.use("/api/v1/health", rateLimits.relaxed);
   app.use("/api/v1/products", rateLimits.standard);
   app.use("/api/v1/products/*", rateLimits.standard);
+  app.use("/api/v1/orders", rateLimits.sensitive);
+  app.use("/api/v1/orders/*", rateLimits.standard);
 }
