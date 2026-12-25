@@ -24,7 +24,9 @@
     "@hono/zod-openapi": "^1.6.3",
     "@repo/config": "workspace:*",
     "@repo/contracts": "workspace:*",
+    "@repo/db": "workspace:*",
     "@repo/time": "workspace:*",
+    "drizzle-orm": "^1.0.0-rc.4",
     "hono": "^4.13.13",
     "hono-rate-limiter": "^0.5.4",
     "zod": "^4.6.7"
