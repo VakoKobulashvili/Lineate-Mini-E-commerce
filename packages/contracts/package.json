@@ -9,6 +9,10 @@
     "./dto": {
       "types": "./dist/dto/index.d.ts",
       "default": "./dist/dto/index.js"
+    },
+    "./hono": {
+      "types": "./dist/hono/index.d.ts",
+      "default": "./dist/hono/index.js"
     }
   },
   "imports": {
@@ -18,6 +22,7 @@
     }
   },
   "dependencies": {
+    "hono": "^4.13.13",
     "zod": "^4.6.7"
   },
   "devDependencies": {

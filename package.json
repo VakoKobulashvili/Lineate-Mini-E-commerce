@@ -2,6 +2,7 @@
   "name": "lineate",
   "private": true,
   "scripts": {
+    "dev:api": "pnpm --filter @app/api dev",
     "lint": "pnpm biome check",
     "format": "pnpm biome check --write"
   },

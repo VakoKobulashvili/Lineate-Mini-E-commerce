@@ -1,0 +1,38 @@
+{
+  "name": "@app/api",
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsx watch src/main.ts"
+  },
+  "exports": {
+    "./rpc": {
+      "types": "./dist/rpc.d.ts",
+      "default": "./dist/rpc.js"
+    }
+  },
+  "imports": {
+    "#/*": {
+      "types": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "dependencies": {
+    "@hono/node-server": "^2.1.5",
+    "@hono/swagger-ui": "^0.6.1",
+    "@hono/zod-openapi": "^1.6.3",
+    "@repo/config": "workspace:*",
+    "@repo/contracts": "workspace:*",
+    "@repo/time": "workspace:*",
+    "hono": "^4.13.13",
+    "hono-rate-limiter": "^0.5.4",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.5",
+    "@repo/tsconfig": "workspace:*",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
