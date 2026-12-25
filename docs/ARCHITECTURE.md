@@ -79,7 +79,7 @@ GET  /api/v1/orders/:id
 
 Guest checkout. No login in v1. Cart lives in the client (`Zustand` + `localStorage`). Only orders persist in Postgres.
 
-Money is integer cents: `priceCents`, `subtotalCents`, `totalCents`, `unitPriceCents`, `lineTotalCents`.
+Money is stored as `numeric(10, 2)` values named `price`, `subtotal`, `total`, `unitPrice`, and `lineTotal`.
 
 Order status in v1 is `placed`.
 
@@ -87,18 +87,19 @@ Order status in v1 is `placed`.
 
 ```
 products
-  id, name, description, price_cents, stock, created_at, updated_at
+  id, name, description, price, stock, created_at, updated_at
 
 orders
-  id, status, subtotal_cents, total_cents, created_at
+  id, status, subtotal, total, created_at
 
 order_items
-  id, order_id, product_id, quantity, unit_price_cents, line_total_cents
+  id, order_id, product_id, quantity, unit_price, line_total
 ```
 
 - Plural `snake_case` tables. Drizzle fields are camelCase.
 - UUID v7 primary keys. Timestamps with time zone.
-- `order_items.unit_price_cents` is a purchase-time snapshot. Later catalog price changes do not rewrite old orders.
+- `order_items.unit_price` is a purchase-time snapshot. Later catalog price changes do not rewrite old orders.
+- `stock` is optional in the assignment; it is here so checkout can refuse oversells.
 
 ## Checkout
 
@@ -108,7 +109,7 @@ The client sends product ids and quantities. It does not send prices.
 2. `BEGIN`.
 3. `SELECT` products `FOR UPDATE`, locked in stable product-id order.
 4. Reject a missing product or `quantity > stock` with `409`.
-5. Compute cents on the server.
+5. Compute prices and totals on the server.
 6. Insert `orders` + `order_items` with price snapshots.
 7. Decrement `stock`.
 8. `COMMIT`.

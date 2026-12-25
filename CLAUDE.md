@@ -105,10 +105,10 @@ Screens call module hooks/services. Modules never import `app/` and never render
 
 - Guest checkout. No JWT unless explicitly requested.
 - Cart is client Zustand + `localStorage`. Orders persist in Postgres.
-- Money is integer cents.
+- Money uses `numeric(10, 2)` columns named `price`, `subtotal`, `total`, `unitPrice`, `lineTotal`. Do not use float.
 - Checkout body sends no prices. Server calculates and validates totals.
 - Lock products `FOR UPDATE` in stable product-id order.
-- `order_items.unit_price_cents` snapshots purchase price.
+- `order_items.unit_price` snapshots purchase price.
 - v1 order status is `placed`.
 
 ## Naming
