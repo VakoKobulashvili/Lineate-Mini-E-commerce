@@ -4,7 +4,8 @@ import { pathToFileURL } from "node:url";
 
 function loadEnv() {
   const NODE_ENV = process.env.NODE_ENV ?? "development";
-  if (NODE_ENV === "development") {
+  // Tests also read the repo root .env for DATABASE_URL.
+  if (NODE_ENV === "development" || NODE_ENV === "test") {
     const executionFolderURL = pathToFileURL(process.cwd() + path.sep);
     const packageJsonPath = findPackageJSON(".", executionFolderURL);
 

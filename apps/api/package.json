@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "build": "tsc",
-    "dev": "tsx watch src/main.ts"
+    "dev": "tsx watch src/main.ts",
+    "test": "tsc && vitest run"
   },
   "exports": {
     "./rpc": {
@@ -35,6 +36,7 @@
     "@types/node": "^26.6.5",
     "@repo/tsconfig": "workspace:*",
     "tsx": "^4.23.15",
-    "typescript": "^7.0.2"
+    "typescript": "^7.0.2",
+    "vitest": "^3.2.4"
   }
 }

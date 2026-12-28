@@ -3,6 +3,7 @@
   "private": true,
   "scripts": {
     "dev:api": "pnpm --filter @app/api dev",
+    "test": "pnpm --filter @app/api test",
     "lint": "pnpm biome check",
     "format": "pnpm biome check --write"
   },

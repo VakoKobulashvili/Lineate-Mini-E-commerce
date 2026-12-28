@@ -8,7 +8,12 @@ export function rateLimit(limit: number, window: Duration) {
     windowMs: toMilliseconds(window),
     limit: limit,
     keyGenerator: (c: Context) => {
-      return getConnInfo(c).remote.address ?? "unknown";
+      try {
+        // app.request() in tests has no Node socket.
+        return getConnInfo(c).remote.address ?? "unknown";
+      } catch {
+        return "unknown";
+      }
     },
   });
 }
