@@ -3,7 +3,9 @@
   "tasks": {
     "dev": { "persistent": true, "cache": false },
     "build": { "dependsOn": ["^build"], "outputs": ["dist/**"] },
+    "//#dev": { "persistent": true, "cache": false },
     "//#dev:api": { "persistent": true, "cache": false },
+    "//#dev:client": { "persistent": true, "cache": false },
     "//#lint": { "outputs": [] },
     "//#format": { "outputs": [] }
   }

@@ -1,0 +1,35 @@
+{
+  "name": "@app/client",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview"
+  },
+  "imports": {
+    "#/*": {
+      "types": "./src/*",
+      "default": "./src/*"
+    }
+  },
+  "dependencies": {
+    "@repo/config": "workspace:*",
+    "@repo/contracts": "workspace:*",
+    "hono": "^4.13.13",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.13",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^5.0.2",
+    "@repo/tsconfig": "workspace:*",
+    "@app/api": "workspace:*",
+    "tailwindcss": "^4.1.13",
+    "typescript": "^7.0.2",
+    "vite": "^7.1.5"
+  }
+}
