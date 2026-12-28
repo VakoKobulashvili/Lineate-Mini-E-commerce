@@ -1,88 +1,108 @@
 # Lineate
 
-Take-home mini e-commerce checkout. A guest can browse a catalog, edit a cart, and place an order. Orders persist in Postgres. The server owns prices, stock, and totals.
+Mini e-commerce checkout. A guest browses products, edits a cart, and places an order. Orders persist in Postgres. The API owns prices, stock, and totals.
 
-This repository is being built in steps. The monorepo, shared packages, and local env contract exist. Catalog, checkout, and the browser UI are not runnable yet.
+## Setup
 
-## Stack
-
-- pnpm + Turborepo
-- TypeScript (strict)
-- Hono API (`@app/api`)
-- Vite + React client (`@app/client`)
-- Drizzle + Postgres
-- Zod contracts
-- Biome
-
-Shared packages use the `@repo/*` prefix.
-
-## Prerequisites
-
-- Node.js `>= 24`
-- pnpm `12.18.0` (see `packageManager` in the root `package.json`)
-- A local Postgres server. This repo does not ship Docker.
-
-## Local setup
+Need [Docker](https://docs.docker.com/get-docker/).
 
 ```bash
-pnpm install
-cp .env.example .env
+docker compose -f docker/docker-compose.yml up --build
 ```
 
-Create a database that matches `DATABASE_URL` in `.env`:
+Compose starts Postgres, runs migrations, seeds the catalog, then starts the API and the UI.
 
-```sql
-CREATE USER lineate WITH PASSWORD 'lineate_password';
-CREATE DATABASE lineate OWNER lineate;
-```
+- App: [http://localhost:5173](http://localhost:5173)
+- API: [http://localhost:3000](http://localhost:3000)
+- OpenAPI: [http://localhost:3000/api](http://localhost:3000/api)
 
-Then build the shared packages:
+Stop:
 
 ```bash
-pnpm exec turbo run build
-pnpm lint
+docker compose -f docker/docker-compose.yml down
 ```
 
-Copying `.env.example` is enough for package builds. Migrations and seed land in later steps.
+`docker compose -f docker/docker-compose.yml down -v` also deletes the database volume.
 
-## Environment
+## Tests
 
-| Variable | Used by | Purpose |
-|---|---|---|
-| `NODE_ENV` | API / packages | `development` loads the root `.env` |
-| `DATABASE_URL` | API / `@repo/db` | Postgres connection string |
-| `API_URL` | API | Public API origin |
-| `CLIENT_URL` | API | Browser origin for CORS |
-| `VITE_API_URL` | Client | API origin exposed to Vite |
-
-Never commit `.env`. The client must import `@repo/config/client`, which exposes `API_URL` only.
-
-## Workspace
-
-```
-apps/api              @app/api          Hono server (upcoming)
-apps/client           @app/client       Vite React UI (upcoming)
-packages/tsconfig     @repo/tsconfig    Shared TS configs
-packages/config       @repo/config      Env + CORS
-packages/db           @repo/db          Drizzle client + tables
-packages/contracts    @repo/contracts   Zod DTOs (upcoming)
-packages/time         @repo/time        Durations, if rate limits need them
+```bash
+docker compose -f docker/docker-compose.yml --profile test run --rm --build test
 ```
 
-`apps/*` are runnable products. `packages/*` are libraries only.
+They cover catalog reads, server totals, oversell rejection, and two concurrent buys of the last unit.
 
-## Scripts
+## API
 
-| Command | What it does |
-|---|---|
-| `pnpm install` | Install workspace dependencies |
-| `pnpm exec turbo run build` | Build packages that emit `dist/` |
-| `pnpm lint` | Biome check |
-| `pnpm format` | Biome check + write |
+```
+GET  /api/v1/products
+GET  /api/v1/products/:id
+POST /api/v1/orders     { "items": [{ "productId": "<uuid>", "quantity": 1 }] }
+GET  /api/v1/orders/:id
+```
 
-API, client, migrate, seed, and test scripts will be added with those features.
+Checkout accepts product ids and quantities only.
+
+## Design
+
+### Monorepo
+
+`apps/*` are runnable products. `packages/*` are shared libraries.
+
+```
+apps/client  → contracts, config/client, Hono RPC types
+apps/api     → contracts, db, config, time
+```
+
+The browser never imports `@repo/db` or root `@repo/config`. Those packages contain the database URL. The client uses `@repo/config/client`, which exposes `API_URL` only.
+
+This split keeps HTTP, persistence, and UI in separate places. A route change stays in the API. A table change stays in `@repo/db`. Shared request and response shapes stay in `@repo/contracts`.
+
+### Typed RPC
+
+The client talks to the API with Hono's typed client:
+
+```ts
+import type { AppType } from "@app/api/rpc";
+import { hc } from "hono/client";
+
+export const api = hc<AppType>(`${config.API_URL}/api/v1`);
+```
+
+`AppType` is inferred from the real Hono router. If a path, param, or JSON body changes, TypeScript fails in the client. The import is type-only, so the browser bundle does not include API runtime code.
+
+That is the one allowed `@app/api` import. Everything else stays behind HTTP.
+
+### Contracts
+
+`@repo/contracts` holds the Zod schemas for products and orders. The API validates with them. The client parses responses with the same schemas and builds the checkout body from `createOrderSchema`.
+
+One schema means the UI and the server agree on field names and types. Extra client fields, including a fake price, are stripped before checkout runs.
+
+### Checkout
+
+The cart is a preview. The order is the source of truth.
+
+1. Validate `{ items: [{ productId, quantity }] }`.
+2. Open a transaction.
+3. Lock the products with `SELECT … FOR UPDATE`, ordered by id.
+4. Reject a missing product or `quantity > stock` with `409`.
+5. Read prices from the locked rows and compute totals in hundredths.
+6. Insert `orders` and `order_items`, snapshotting `unit_price`.
+7. Decrement stock and commit.
+
+The id order makes two concurrent checkouts lock rows in the same sequence, which avoids deadlocks. The row lock makes the last unit sell once.
+
+`order_items.unit_price` is stored at purchase time, so a later catalog price change does not rewrite history.
+
+Money uses Postgres `numeric(10, 2)`. The API converts values to integer hundredths for arithmetic, then writes `numeric` strings back. Cart preview totals use the same hundredths math.
+
+### Cart
+
+The cart lives in Zustand and `localStorage`. It stores `{ productId, quantity }` only. Names, prices, and stock come from the catalog when the page renders. After checkout, confirmation loads `GET /api/v1/orders/:id` and shows the server totals.
+
+Guest checkout is enough for this assignment, so there is no login and no server-side cart.
 
 ## Docs
 
-- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — layout, checkout rules, data model
-- [`CLAUDE.md`](./CLAUDE.md) — agent / contributor rules
+- [`docs/ARCHITECTURE.md`](./docs/ARCHITECTURE.md) — folder map and checkout rules

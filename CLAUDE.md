@@ -137,4 +137,3 @@ Screens call module hooks/services. Modules never import `app/` and never render
 - Import `@repo/db` or root `@repo/config` from the client
 - Import anything from `@app/api` except `import type { AppType } from "@app/api/rpc"`
 - Add login, mobile, or a server-persisted cart unless asked
-

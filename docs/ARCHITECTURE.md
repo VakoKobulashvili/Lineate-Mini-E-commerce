@@ -127,6 +127,4 @@ Two concurrent checkouts for the last unit: one succeeds, one gets `409`.
 
 ## Current status
 
-Present: workspace tooling, `@repo/tsconfig`, `@repo/config`, `@repo/db` client/helpers.
-
-Upcoming: tables, seed, contracts, API, tests, browser client.
+The catalog, cart, checkout, API, tests, migrations, and seed are in the repo. Docker setup is in [`README.md`](../README.md).

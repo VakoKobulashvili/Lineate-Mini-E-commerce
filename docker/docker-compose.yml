@@ -1,0 +1,81 @@
+name: lineate
+
+services:
+  postgres:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: lineate
+      POSTGRES_PASSWORD: lineate_password
+      POSTGRES_DB: lineate
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lineate -d lineate"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    volumes:
+      - lineate-pg:/var/lib/postgresql/data
+
+  api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: api
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: development
+      DATABASE_URL: postgresql://lineate:lineate_password@postgres:5432/lineate
+      API_URL: http://localhost:3000
+      CLIENT_URL: http://localhost:5173
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3000/api/v1/products').then((response) => process.exit(response.ok ? 0 : 1)).catch(() => process.exit(1))",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 20s
+
+  client:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: client
+      args:
+        VITE_API_URL: http://localhost:3000
+    ports:
+      - "5173:5173"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  test:
+    profiles: ["test"]
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+      target: api
+    environment:
+      NODE_ENV: test
+      DATABASE_URL: postgresql://lineate:lineate_password@postgres:5432/lineate
+      API_URL: http://localhost:3000
+      CLIENT_URL: http://localhost:5173
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command:
+      [
+        "sh",
+        "-c",
+        "pnpm --filter @repo/db migrate && pnpm --filter @repo/db seed && pnpm --filter @app/api test",
+      ]
+
+volumes:
+  lineate-pg:

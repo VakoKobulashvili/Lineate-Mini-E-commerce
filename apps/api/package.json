@@ -5,6 +5,7 @@
   "scripts": {
     "build": "tsc",
     "dev": "tsx watch src/main.ts",
+    "start": "node dist/main.js",
     "test": "tsc && vitest run"
   },
   "exports": {

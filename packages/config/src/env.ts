@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { findPackageJSON } from "node:module";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
@@ -16,7 +17,10 @@ function loadEnv() {
     const packageRoot = path.dirname(packageJsonPath);
     const rootEnvFile = path.resolve(packageRoot, "..", "..", ".env");
 
-    process.loadEnvFile(rootEnvFile);
+    // Docker injects env vars, so a missing .env file is fine.
+    if (existsSync(rootEnvFile)) {
+      process.loadEnvFile(rootEnvFile);
+    }
   }
 }
 
