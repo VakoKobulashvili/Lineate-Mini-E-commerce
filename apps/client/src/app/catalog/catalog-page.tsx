@@ -48,7 +48,7 @@ export default function CatalogPage() {
                 </p>
                 <button
                   type="button"
-                  className="mt-4 rounded-lg bg-neutral-900 px-3 py-2 text-sm text-white disabled:bg-neutral-300"
+                  className="mt-4 cursor-pointer rounded-lg bg-neutral-900 px-3 py-2 text-sm text-white disabled:cursor-not-allowed disabled:bg-neutral-300"
                   disabled={!canAdd}
                   onClick={() => addItem(product.id, product.stock)}
                 >

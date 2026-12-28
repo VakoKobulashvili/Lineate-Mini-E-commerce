@@ -11,6 +11,7 @@ type CartState = {
   addItem: (productId: string, stock: number) => void;
   setQuantity: (productId: string, quantity: number, stock: number) => void;
   removeItem: (productId: string) => void;
+  clear: () => void;
 };
 
 export const CartStore = create<CartState>()(
@@ -75,6 +76,9 @@ export const CartStore = create<CartState>()(
         set((state) => ({
           items: state.items.filter((item) => item.productId !== productId),
         }));
+      },
+      clear: () => {
+        set({ items: [] });
       },
     }),
     {

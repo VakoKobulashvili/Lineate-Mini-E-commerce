@@ -6,6 +6,7 @@ export type CartLine = {
   productId: string;
   quantity: number;
   product: ProductDto | null;
+  unitPrice: number;
   lineTotal: number;
 };
 
@@ -23,14 +24,17 @@ export function toCartLines(
 
   return items.map((item) => {
     const product = productsById.get(item.productId) ?? null;
+    const unitPrice = product?.price ?? 0;
+    // Line subtotal is unit price times quantity, kept in hundredths.
     const lineTotal = product
-      ? fromMinorUnits(toMinorUnits(product.price) * item.quantity)
+      ? fromMinorUnits(toMinorUnits(unitPrice) * item.quantity)
       : 0;
 
     return {
       productId: item.productId,
       quantity: item.quantity,
       product,
+      unitPrice,
       lineTotal,
     };
   });
@@ -43,5 +47,6 @@ export function getCartPreview(lines: CartLine[]) {
   );
   const subtotal = fromMinorUnits(subtotalMinor);
 
+  // Order subtotal is the sum of the line subtotals.
   return { subtotal, total: subtotal };
 }

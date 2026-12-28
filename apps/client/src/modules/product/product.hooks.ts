@@ -1,5 +1,5 @@
 import type { ProductDto } from "@repo/contracts/dto";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ProductService } from "#/modules/product/product.service";
 
 export function useProducts() {
@@ -7,32 +7,23 @@ export function useProducts() {
   const [error, setError] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  useEffect(() => {
-    let cancelled = false;
-
-    ProductService.list()
-      .then((data) => {
-        if (!cancelled) {
-          setProducts(data);
-        }
-      })
-      .catch(() => {
-        if (!cancelled) {
-          setError("Unable to load products");
-        }
-      })
-      .finally(() => {
-        if (!cancelled) {
-          setIsLoading(false);
-        }
-      });
-
-    return () => {
-      cancelled = true;
-    };
+  const refetch = useCallback(async () => {
+    try {
+      const data = await ProductService.list();
+      setProducts(data);
+      setError(null);
+    } catch {
+      setError("Unable to load products");
+    } finally {
+      setIsLoading(false);
+    }
   }, []);
 
-  return { products, error, isLoading };
+  useEffect(() => {
+    void refetch();
+  }, [refetch]);
+
+  return { products, error, isLoading, refetch };
 }
 
 export type CatalogState = ReturnType<typeof useProducts>;

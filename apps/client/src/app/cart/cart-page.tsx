@@ -1,8 +1,8 @@
-import { useOutletContext } from "react-router";
+import { Link, useOutletContext } from "react-router";
 import { getCartPreview, toCartLines } from "#/modules/cart/cart.helpers";
 import { CartStore } from "#/modules/cart/cart.store";
 import type { CatalogState } from "#/modules/product/product.hooks";
-import { formatPrice } from "#/shared/helpers/money";
+import { formatLineCalculation, formatPrice } from "#/shared/helpers/money";
 
 export default function CartPage() {
   const { products, error, isLoading } = useOutletContext<CatalogState>();
@@ -45,7 +45,7 @@ export default function CartPage() {
                       </h2>
                       <p className="mt-1 text-sm text-neutral-600">
                         {product
-                          ? formatPrice(product.price)
+                          ? formatLineCalculation(line.unitPrice, line.quantity)
                           : "This product is no longer in the catalog."}
                       </p>
                     </div>
@@ -63,7 +63,7 @@ export default function CartPage() {
                   <div className="mt-4 flex items-center gap-3">
                     <button
                       type="button"
-                      className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm"
+                      className="cursor-pointer rounded-lg border border-neutral-300 px-3 py-1.5 text-sm"
                       onClick={() =>
                         setQuantity(
                           line.productId,
@@ -79,7 +79,7 @@ export default function CartPage() {
                     </span>
                     <button
                       type="button"
-                      className="rounded-lg border border-neutral-300 px-3 py-1.5 text-sm disabled:text-neutral-400"
+                      className="cursor-pointer rounded-lg border border-neutral-300 px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:text-neutral-400"
                       disabled={
                         product === null || line.quantity >= product.stock
                       }
@@ -99,7 +99,7 @@ export default function CartPage() {
                     </button>
                     <button
                       type="button"
-                      className="ml-auto text-sm text-neutral-600"
+                      className="ml-auto cursor-pointer text-sm text-neutral-600"
                       onClick={() => removeItem(line.productId)}
                     >
                       Remove
@@ -111,7 +111,23 @@ export default function CartPage() {
           </ul>
 
           <aside className="h-fit rounded-xl border border-neutral-200 bg-white p-5">
-            <div className="flex items-center justify-between text-sm">
+            <ul className="grid gap-2 text-sm">
+              {lines.map((line) => (
+                <li
+                  key={line.productId}
+                  className="flex items-start justify-between gap-3"
+                >
+                  <span className="text-neutral-600">
+                    {line.product?.name ?? "Unavailable product"}
+                    <span className="mt-0.5 block text-neutral-500">
+                      {formatLineCalculation(line.unitPrice, line.quantity)}
+                    </span>
+                  </span>
+                  <span>{formatPrice(line.lineTotal)}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex items-center justify-between border-t border-neutral-200 pt-3 text-sm">
               <span className="text-neutral-600">Subtotal</span>
               <span>{formatPrice(subtotal)}</span>
             </div>
@@ -123,6 +139,12 @@ export default function CartPage() {
               Totals are a preview from current catalog prices. Checkout
               confirms the server amount.
             </p>
+            <Link
+              to="/checkout"
+              className="mt-4 block rounded-lg bg-neutral-900 px-3 py-2 text-center text-sm text-white"
+            >
+              Checkout
+            </Link>
           </aside>
         </div>
       ) : null}

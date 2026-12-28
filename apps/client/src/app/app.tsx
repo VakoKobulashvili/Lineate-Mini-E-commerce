@@ -8,6 +8,8 @@ import {
 } from "react-router";
 import CartPage from "#/app/cart/cart-page";
 import CatalogPage from "#/app/catalog/catalog-page";
+import CheckoutPage from "#/app/checkout/checkout-page";
+import OrderConfirmationPage from "#/app/order/order-confirmation-page";
 import { getCartCount } from "#/modules/cart/cart.helpers";
 import { CartStore } from "#/modules/cart/cart.store";
 import { useProducts } from "#/modules/product/product.hooks";
@@ -55,6 +57,8 @@ export default function App() {
         <Route element={<AppLayout />}>
           <Route index element={<CatalogPage />} />
           <Route path="cart" element={<CartPage />} />
+          <Route path="checkout" element={<CheckoutPage />} />
+          <Route path="orders/:id" element={<OrderConfirmationPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Route>
       </Routes>
