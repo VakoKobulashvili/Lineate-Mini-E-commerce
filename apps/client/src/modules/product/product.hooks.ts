@@ -34,3 +34,5 @@ export function useProducts() {
 
   return { products, error, isLoading };
 }
+
+export type CatalogState = ReturnType<typeof useProducts>;

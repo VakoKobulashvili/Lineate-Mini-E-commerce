@@ -19,15 +19,17 @@
     "@repo/contracts": "workspace:*",
     "hono": "^4.13.13",
     "react": "^19.2.0",
-    "react-dom": "^19.2.0"
+    "react-dom": "^19.2.0",
+    "react-router": "^8.5.5",
+    "zustand": "^5.1.1"
   },
   "devDependencies": {
+    "@app/api": "workspace:*",
+    "@repo/tsconfig": "workspace:*",
     "@tailwindcss/vite": "^4.1.13",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "@vitejs/plugin-react": "^5.0.2",
-    "@repo/tsconfig": "workspace:*",
-    "@app/api": "workspace:*",
     "tailwindcss": "^4.1.13",
     "typescript": "^7.0.2",
     "vite": "^7.1.5"
